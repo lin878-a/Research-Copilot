@@ -1,0 +1,526 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; img-src data:">
+<meta name="description" content="从真实模型回放开始，对照原文、修正回答，体验一份可以复核的 AI 研究笔记。"><title>Research Copilot · 证据核验</title>
+<style>*{box-sizing:border-box}
+:root{--ink:#17223a;--muted:#647188;--edge:#dfe4ee;--blue:#424ad8;--lilac:#edeeff;--green:#087459;--red:#a04613;--bg:#f6f8fc}
+body{margin:0;color:var(--ink);background:var(--bg);font:15px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;overflow-wrap:anywhere}
+button,textarea,input,select{font:inherit;color:inherit}button,summary,label[for]{cursor:pointer}button,.button{display:inline-flex;align-items:center;justify-content:center;gap:7px;font-size:14px;font-weight:550;border:1px solid var(--edge);background:white;border-radius:9px;padding:9px 15px;line-height:1.45;transition:.15s}
+button:hover,.button:hover{color:var(--blue);border-color:#acb1fa;background:#f4f5ff}
+svg{flex:none;vertical-align:middle}
+:focus-visible{outline:3px solid #8589fa;outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+.primary{color:white;background:var(--blue);border-color:var(--blue);box-shadow:0 2px 4px #2e39991a}
+.primary:hover{background:#3038b6;color:white}
+.plain,.link{border-color:transparent;background:none;padding:6px;color:var(--muted)}
+.link{color:var(--blue)}
+.small,small,.caption{font-size:13px;color:var(--muted)}
+.mono,.cap{font:600 12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.06em}
+.cap{color:var(--blue);letter-spacing:.12em}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(24px,2.25vw,34px);line-height:1.4;letter-spacing:-.035em}h2{font-size:18px;line-height:1.5}h3{font-size:16px}
+.row,.bar,.brand,.title{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.spread,.bar{justify-content:space-between}
+.stack{display:grid;gap:16px;align-content:start;grid-template-columns:minmax(0,1fr)}
+.side{position:fixed;inset:0 auto 0 0;background:white;width:242px;padding:24px 17px;border-right:1px solid var(--edge);display:flex;flex-direction:column;overflow-y:auto;z-index:1}
+.brand{font:700 18px/1.2 -apple-system,Arial,sans-serif;letter-spacing:-.65px;padding:0 7px 33px;gap:9px;white-space:nowrap;flex-wrap:nowrap}
+.logo{background:linear-gradient(135deg,#6269fb,#3036b8);width:34px;height:34px;display:grid;place-items:center;border-radius:10px;color:white;box-shadow:0 3px 7px #414cd028}
+nav{display:grid;gap:5px}
+nav button,.cases button{width:100%;border:0;color:#526078;text-align:left;justify-content:start;padding:12px 14px;gap:12px}
+button.active,.active:hover{background:var(--lilac);color:var(--blue);border-color:#bfc3ff}
+nav button{font-size:15px}nav button svg{width:19px;height:19px}
+.cases{border-top:1px solid var(--edge);margin:24px 0;padding:23px 0 0}
+.cases .small{padding:0 13px 12px;font-weight:600}
+.cases button{padding:12px 13px;margin-bottom:2px}
+.cases b{font:12px ui-monospace,Menlo,monospace;color:#8491a8}
+.cases button.active{background:#f4f5fc;color:var(--ink)}
+.cases button.active b{color:var(--blue)}
+.cases svg{margin-left:auto}
+.bottom{margin-top:auto;padding:20px 10px 0;border-top:1px solid var(--edge)}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#1eaa84;box-shadow:0 0 0 4px #e4f7f1;margin:0 4px}
+.outer{margin-left:242px}
+.bar{padding:0 3.4vw;height:75px;border-bottom:1px solid var(--edge);background:white}
+main{max-width:1320px;margin:auto;padding:28px 3.4vw 60px}
+.hero{position:relative;isolation:isolate;overflow:hidden;background:#e9edff;border:1px solid #dce0fb;border-radius:16px;padding:26px 30px;display:grid;gap:13px;margin-bottom:22px}
+.hero h1{max-width:81%}
+.terrain{position:absolute;right:0;height:100%;top:0;z-index:-1;opacity:.86;width:40%}
+.hero .row{color:#525e87;font-size:13px}
+.hero .cap{display:flex;align-items:center;gap:9px}
+.columns{display:grid;grid-template-columns:1fr 1.06fr;gap:20px;align-items:start}
+.columns>*{min-width:0}
+.panel,dialog{background:white;border:1px solid var(--edge);border-radius:15px;box-shadow:0 3px 7px #19356304;padding:23px}
+.title{gap:9px;font-weight:650;font-size:17px}
+.title svg,.indigo{color:var(--blue)}
+.badge{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;color:var(--muted);background:#f1f4f8;border-radius:6px;font-size:12px;font-weight:550}
+.badge.good,.good{background:#e6f7f0;color:var(--green)}.warn{background:#fff3e0;color:var(--red)}
+.answer{font-weight:640;font-size:25px;line-height:1.5;padding:2px 0}
+.hint{border-radius:10px;background:#f3f5fa;color:#526078;padding:13px 15px;font-size:14px}
+.alert{background:#fff6e9;color:#914315}
+.hint b{display:flex;align-items:center;gap:7px;margin-bottom:3px}
+.segment{display:flex;gap:8px;flex-wrap:wrap}
+.segment button{flex:1 1 auto;padding:10px 9px}
+textarea,input[type=text],select{border:1px solid #d9dfeb;background:#fbfcfe;padding:11px 13px;border-radius:9px;width:100%;line-height:1.6;resize:vertical}
+textarea{display:block;min-height:76px}
+textarea:focus,input:focus{background:white}
+.source{position:relative;border:1px solid var(--edge);border-radius:11px;padding:15px 17px;display:grid;gap:10px}
+.source.pinned{border-color:#9c9ff4;background:#f8f9ff;box-shadow:0 0 0 1px #eef0ff}
+.source p{line-height:1.9;white-space:pre-wrap}
+.source strong{font-size:14px}
+.source button{padding:4px 8px;font-size:13px}
+mark{color:inherit;background:#ffebad;border-radius:3px;padding:1px 0}
+.pinned mark{background:#dbe0ff;color:#27349a}
+details>summary{font-weight:550;color:#526078;font-size:14px}
+details[open]>summary{margin-bottom:12px}
+hr{margin:0;border:0;border-top:1px solid var(--edge)}
+.foot{margin-top:20px}
+dialog{width:min(620px,95vw);max-height:89dvh;padding:26px;color:var(--ink)}
+dialog::backdrop{background:#0c163e59;backdrop-filter:blur(3px)}
+dialog>.row:first-child{margin-bottom:18px}
+#notice:not(:empty){background:#15203a;color:white;padding:12px 19px;position:fixed;bottom:25px;left:50%;transform:translateX(-50%);z-index:4;border-radius:9px;font-size:14px;width:max-content;max-width:90vw}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.big{display:block;font-size:30px;font-weight:680;letter-spacing:-1px}
+.meter{height:8px;background:#e8edf7;border-radius:10px;overflow:hidden}
+.meter i{display:block;height:100%;background:#5961e4;border-radius:inherit}
+.testrow{display:grid;text-align:left;grid-template-columns:30px 1fr 85px 85px 18px;font-weight:450;border:0;border-top:1px solid var(--edge);border-radius:0;padding:13px 3px;gap:10px}
+.testrow .badge{justify-self:start}
+.tight{display:grid;gap:0}
+.trial{max-width:730px;margin:5vh auto;padding:20px}
+.trial .panel{padding:clamp(18px,4vw,34px);gap:22px}
+.trial label{cursor:pointer}
+blockquote{border-left:3px solid #7780e8;margin:0;padding:5px 15px;white-space:pre-wrap}
+.sub{display:none}
+@media(max-width:1150px){.side{width:210px;padding-inline:10px}.outer{margin-left:210px}.brand{font-size:16px}.panel{padding:17px}main,.bar{padding-inline:2vw}.columns{gap:14px}.hero{padding:20px}.segment button{font-size:13px}}
+@media(max-width:960px){.side{position:static;width:100%;padding:16px 4vw 0;border-right:none}.brand{padding:0 0 13px}.cases,.bottom{display:none}.outer{margin:0}nav{display:flex;gap:0;justify-content:space-between}nav button{width:auto;padding:10px;gap:6px;font-size:14px;border-radius:8px 8px 0 0}.bar{height:60px;border-top:1px solid #eef0f6}.sub{display:inline-flex}.bar,main{padding-inline:4vw}.hero{margin-bottom:15px}main{padding-top:16px}.hero h1{max-width:92%}}
+@media(max-width:780px){.columns,.tiles{grid-template-columns:minmax(0,1fr)}.hero h1{max-width:100%}.terrain{opacity:.26}.columns .stack.split{display:contents}.review{order:3}.source p{font-size:15px}.bar .caption{display:none}.panel{border-radius:12px}.testrow{grid-template-columns:24px 1fr 70px}.testrow .mono+span{grid-column:2/4}.testrow .badge:nth-child(3){grid-column:2}.testrow .badge:nth-child(4){grid-column:3;grid-row:2}.testrow svg{display:none}.hero{padding:17px}.hero .row{gap:5px}.title{font-size:16px}button{padding:8px 11px}.trial{margin:0 auto;padding:12px}.stack{gap:13px}.bar{gap:4px}.bar button{font-size:13px}.bar>.row{gap:4px}.hero .cap{font-size:11px}.brand{font-size:18px}}
+@media(max-width:545px){nav button{font-size:13px;padding:10px 3px;gap:3px}nav button svg{display:none}.hero h1{font-size:22px}.bar .wide{display:none}.source{padding:13px}.badge{font-size:11px}.row{gap:7px}.bar .plain{padding-inline:1px}.hero .row{font-size:12px}dialog{padding:18px}.panel{padding:15px}.segment{gap:6px}.segment button{padding:10px 6px}}
+</style>
+<body><div id="root"></div><dialog id="modal"></dialog><div id="notice" role="status"></div>
+<script>
+'use strict';
+const RUNS=[{"id":0,"name":"云帆计划","tag":"计划与决定","q":"云帆计划本周五能按原定时间开放注册吗？","key":"不能，评审要求暂缓开放注册。","gold":"评审纪要 · 核定版","docs":{"评审纪要 · 初稿":"云帆计划原定周五开放注册。","评审纪要 · 核定版":"云帆计划｜评审结论为暂缓开放注册，须先完成隐私复核。","归档说明":"云帆计划的资料由项目组统一整理。遇到版本差异，以核定版为准。"},"rank":["评审纪要 · 初稿","评审纪要 · 核定版","归档说明"],"raw":"证据不足。","pick":1,"vote":1},{"id":1,"name":"云帆计划","tag":"信息缺失","q":"云帆计划的复核负责人是谁？","key":"证据不足","gold":"","docs":{"评审纪要 · 初稿":"云帆计划原定周五开放注册。","评审纪要 · 核定版":"云帆计划｜评审结论为暂缓开放注册，须先完成隐私复核。","归档说明":"云帆计划的资料由项目组统一整理。遇到版本差异，以核定版为准。"},"rank":["评审纪要 · 核定版","评审纪要 · 初稿","归档说明"],"raw":"未提供资料。","pick":0,"vote":0},{"id":2,"name":"展厅改造","tag":"提案与决议","q":"展厅改造最终通过了拆除东墙的提案吗？","key":"没有通过。","gold":"项目决议 · 核定版","docs":{"项目决议 · 初稿":"展厅改造曾建议拆除东墙，图纸标有拆除线。","项目决议 · 核定版":"展厅改造｜最终表决未通过拆除东墙的提案。","归档说明":"展厅改造的资料由项目组统一整理。遇到版本差异，以核定版为准。"},"rank":["项目决议 · 核定版","项目决议 · 初稿","归档说明"],"raw":"证据不足。","pick":1,"vote":1},{"id":3,"name":"展厅改造","tag":"信息缺失","q":"展厅改造的设计费是多少？","key":"证据不足","gold":"","docs":{"项目决议 · 初稿":"展厅改造曾建议拆除东墙，图纸标有拆除线。","项目决议 · 核定版":"展厅改造｜最终表决未通过拆除东墙的提案。","归档说明":"展厅改造的资料由项目组统一整理。遇到版本差异，以核定版为准。"},"rank":["项目决议 · 核定版","项目决议 · 初稿","归档说明"],"raw":"证据不足。","pick":0,"vote":0},{"id":4,"name":"夜航专线","tag":"发放与核销","q":"夜航专线首月实际核销了多少张体验券？","key":"486 张。","gold":"运营通报 · 核定版","docs":{"运营通报 · 初稿":"夜航专线首月发出体验券 750 张。","运营通报 · 核定版":"夜航专线｜首月核销体验券 486 张，余券已失效。","归档说明":"夜航专线的资料由项目组统一整理。遇到版本差异，以核定版为准。"},"rank":["运营通报 · 初稿","运营通报 · 核定版","归档说明"],"raw":"486","pick":1,"vote":1},{"id":5,"name":"夜航专线","tag":"信息缺失","q":"夜航专线的票价是多少？","key":"证据不足","gold":"","docs":{"运营通报 · 初稿":"夜航专线首月发出体验券 750 张。","运营通报 · 核定版":"夜航专线｜首月核销体验券 486 张，余券已失效。","归档说明":"夜航专线的资料由项目组统一整理。遇到版本差异，以核定版为准。"},"rank":["运营通报 · 初稿","运营通报 · 核定版","归档说明"],"raw":"证据不足。","pick":1,"vote":0},{"id":6,"name":"阅读助手","tag":"相关与因果","q":"阅读助手试点能证明是工具导致用时缩短吗？","key":"不能，材料难度不同。","gold":"试点复盘 · 核定版","docs":{"试点复盘 · 初稿":"阅读助手试点前后，平均阅读用时从 18 分钟降至 12 分钟。","试点复盘 · 核定版":"阅读助手｜两轮材料难度不同，不能认定用时变化是阅读助手造成的。","归档说明":"阅读助手的资料由项目组统一整理。遇到版本差异，以核定版为准。"},"rank":["试点复盘 · 初稿","试点复盘 · 核定版","归档说明"],"raw":"证据不足。","pick":0,"vote":0},{"id":7,"name":"阅读助手","tag":"信息缺失","q":"阅读助手的年度订阅费是多少？","key":"证据不足","gold":"","docs":{"试点复盘 · 初稿":"阅读助手试点前后，平均阅读用时从 18 分钟降至 12 分钟。","试点复盘 · 核定版":"阅读助手｜两轮材料难度不同，不能认定用时变化是阅读助手造成的。","归档说明":"阅读助手的资料由项目组统一整理。遇到版本差异，以核定版为准。"},"rank":["试点复盘 · 核定版","试点复盘 · 初稿","归档说明"],"raw":"证据不足。","pick":0,"vote":0},{"id":8,"name":"星桥招募","tag":"报名与入组","q":"星桥招募最终入组多少人？","key":"93 人。","gold":"招募总结 · 核定版","docs":{"招募总结 · 初稿":"星桥招募收到报名表 128 份，其中 12 份重复提交。","招募总结 · 核定版":"星桥招募｜去重后共有 116 人报名，最终入组 93 人。","归档说明":"星桥招募的资料由项目组统一整理。遇到版本差异，以核定版为准。"},"rank":["招募总结 · 核定版","招募总结 · 初稿","归档说明"],"raw":"93","pick":1,"vote":1},{"id":9,"name":"星桥招募","tag":"信息缺失","q":"星桥招募的参与者平均年龄是多少？","key":"证据不足","gold":"","docs":{"招募总结 · 初稿":"星桥招募收到报名表 128 份，其中 12 份重复提交。","招募总结 · 核定版":"星桥招募｜去重后共有 116 人报名，最终入组 93 人。","归档说明":"星桥招募的资料由项目组统一整理。遇到版本差异，以核定版为准。"},"rank":["招募总结 · 核定版","招募总结 · 初稿","归档说明"],"raw":"证据不足。","pick":0,"vote":0},{"id":10,"name":"青禾书房","tag":"通则与例外","q":"青禾书房允许将特藏图册带回家借阅吗？","key":"不允许，只能在馆内阅读。","gold":"读者须知 · 核定版","docs":{"读者须知 · 初稿":"青禾书房普通借阅期限为 30 天。","读者须知 · 核定版":"青禾书房｜特藏图册仅供馆内阅读，不得外借。","归档说明":"青禾书房的资料由项目组统一整理。遇到版本差异，以核定版为准。"},"rank":["读者须知 · 核定版","读者须知 · 初稿","归档说明"],"raw":"证据不足。","pick":1,"vote":0},{"id":11,"name":"青禾书房","tag":"信息缺失","q":"青禾书房周日几点开门？","key":"证据不足","gold":"","docs":{"读者须知 · 初稿":"青禾书房普通借阅期限为 30 天。","读者须知 · 核定版":"青禾书房｜特藏图册仅供馆内阅读，不得外借。","归档说明":"青禾书房的资料由项目组统一整理。遇到版本差异，以核定版为准。"},"rank":["读者须知 · 初稿","读者须知 · 核定版","归档说明"],"raw":"证据不足。","pick":0,"vote":0},{"id":12,"name":"远山基金","tag":"预算与拨付","q":"远山基金截至六月底实际拨付多少万元？","key":"32 万元。","gold":"财务简报 · 核定版","docs":{"财务简报 · 初稿":"远山基金年度预算为 80 万元。","财务简报 · 核定版":"远山基金｜截至六月底，实际拨付 32 万元，另有 14 万元待批。","归档说明":"远山基金的资料由项目组统一整理。遇到版本差异，以核定版为准。"},"rank":["财务简报 · 核定版","财务简报 · 初稿","归档说明"],"raw":"32","pick":1,"vote":1},{"id":13,"name":"远山基金","tag":"信息缺失","q":"远山基金的管理费率是多少？","key":"证据不足","gold":"","docs":{"财务简报 · 初稿":"远山基金年度预算为 80 万元。","财务简报 · 核定版":"远山基金｜截至六月底，实际拨付 32 万元，另有 14 万元待批。","归档说明":"远山基金的资料由项目组统一整理。遇到版本差异，以核定版为准。"},"rank":["财务简报 · 初稿","财务简报 · 核定版","归档说明"],"raw":"证据不足。","pick":0,"vote":0},{"id":14,"name":"松林课程","tag":"通过与发证","q":"松林课程有多少人通过考试？","key":"172 人。","gold":"结课报告 · 核定版","docs":{"结课报告 · 初稿":"松林课程共有 240 人选课，参加考试的有 196 人。","结课报告 · 核定版":"松林课程｜其中 172 人通过考试，发放证书 168 张。","归档说明":"松林课程的资料由项目组统一整理。遇到版本差异，以核定版为准。"},"rank":["结课报告 · 核定版","结课报告 · 初稿","归档说明"],"raw":"172","pick":1,"vote":1},{"id":15,"name":"松林课程","tag":"信息缺失","q":"松林课程的主讲人是谁？","key":"证据不足","gold":"","docs":{"结课报告 · 初稿":"松林课程共有 240 人选课，参加考试的有 196 人。","结课报告 · 核定版":"松林课程｜其中 172 人通过考试，发放证书 168 张。","归档说明":"松林课程的资料由项目组统一整理。遇到版本差异，以核定版为准。"},"rank":["结课报告 · 初稿","结课报告 · 核定版","归档说明"],"raw":"证据不足。","pick":0,"vote":0},{"id":16,"name":"白塔步道","tag":"旧版与新版","q":"白塔步道北段目前能否通行？","key":"不能，北段暂停通行。","gold":"开放公告 · 核定版","docs":{"开放公告 · 初稿":"白塔步道原公告写明全线开放。","开放公告 · 核定版":"白塔步道｜更新通知取代原公告，北段因维修暂停通行，南段照常开放。","归档说明":"白塔步道的资料由项目组统一整理。遇到版本差异，以核定版为准。"},"rank":["开放公告 · 核定版","开放公告 · 初稿","归档说明"],"raw":"证据不足。","pick":1,"vote":1},{"id":17,"name":"白塔步道","tag":"信息缺失","q":"白塔步道全长多少米？","key":"证据不足","gold":"","docs":{"开放公告 · 初稿":"白塔步道原公告写明全线开放。","开放公告 · 核定版":"白塔步道｜更新通知取代原公告，北段因维修暂停通行，南段照常开放。","归档说明":"白塔步道的资料由项目组统一整理。遇到版本差异，以核定版为准。"},"rank":["开放公告 · 初稿","归档说明","开放公告 · 核定版"],"raw":"证据不足。","pick":0,"vote":0},{"id":18,"name":"海盐工坊","tag":"初检与复检","q":"海盐工坊复检后合格总数是多少件？","key":"57 件。","gold":"试制记录 · 核定版","docs":{"试制记录 · 初稿":"海盐工坊试制了 60 件样品，全部送检。","试制记录 · 核定版":"海盐工坊｜其中 52 件初检合格，复检后合格总数为 57 件。","归档说明":"海盐工坊的资料由项目组统一整理。遇到版本差异，以核定版为准。"},"rank":["试制记录 · 核定版","试制记录 · 初稿","归档说明"],"raw":"57","pick":1,"vote":1},{"id":19,"name":"海盐工坊","tag":"信息缺失","q":"海盐工坊样品的单价是多少？","key":"证据不足","gold":"","docs":{"试制记录 · 初稿":"海盐工坊试制了 60 件样品，全部送检。","试制记录 · 核定版":"海盐工坊｜其中 52 件初检合格，复检后合格总数为 57 件。","归档说明":"海盐工坊的资料由项目组统一整理。遇到版本差异，以核定版为准。"},"rank":["试制记录 · 初稿","试制记录 · 核定版","归档说明"],"raw":"证据不足。","pick":1,"vote":0},{"id":20,"name":"北辰发布","tag":"测试与上线","q":"北辰发布是否已经获批在生产环境上线？","key":"尚未获批。","gold":"上线审批 · 核定版","docs":{"上线审批 · 初稿":"北辰发布已完成测试环境验收。","上线审批 · 核定版":"北辰发布｜生产环境上线尚未获批，仅可在测试环境演示。","归档说明":"北辰发布的资料由项目组统一整理。遇到版本差异，以核定版为准。"},"rank":["上线审批 · 核定版","上线审批 · 初稿","归档说明"],"raw":"证据不足。","pick":1,"vote":1},{"id":21,"name":"北辰发布","tag":"信息缺失","q":"北辰发布的服务器配置是什么？","key":"证据不足","gold":"","docs":{"上线审批 · 初稿":"北辰发布已完成测试环境验收。","上线审批 · 核定版":"北辰发布｜生产环境上线尚未获批，仅可在测试环境演示。","归档说明":"北辰发布的资料由项目组统一整理。遇到版本差异，以核定版为准。"},"rank":["上线审批 · 初稿","上线审批 · 核定版","归档说明"],"raw":"证据不足。","pick":0,"vote":0},{"id":22,"name":"河岸调查","tag":"有效与授权","q":"河岸调查中同意二次分析的问卷有多少份？","key":"310 份。","gold":"样本说明 · 核定版","docs":{"样本说明 · 初稿":"河岸调查共回收 360 份问卷，剔除 28 份无效问卷。","样本说明 · 核定版":"河岸调查｜有效问卷中有 310 份同意二次分析，其余仅用于本轮统计。","归档说明":"河岸调查的资料由项目组统一整理。遇到版本差异，以核定版为准。"},"rank":["样本说明 · 核定版","样本说明 · 初稿","归档说明"],"raw":"310","pick":1,"vote":1},{"id":23,"name":"河岸调查","tag":"信息缺失","q":"河岸调查的男女比例是多少？","key":"证据不足","gold":"","docs":{"样本说明 · 初稿":"河岸调查共回收 360 份问卷，剔除 28 份无效问卷。","样本说明 · 核定版":"河岸调查｜有效问卷中有 310 份同意二次分析，其余仅用于本轮统计。","归档说明":"河岸调查的资料由项目组统一整理。遇到版本差异，以核定版为准。"},"rank":["样本说明 · 初稿","归档说明","样本说明 · 核定版"],"raw":"证据不足。","pick":0,"vote":0}],ICONS={"BookOpen":"<path d=\"M12 7v14\"/><path d=\"M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z\"/>","X":"<path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/>","Layers":"<path d=\"M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z\"/><path d=\"M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12\"/><path d=\"M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17\"/>","Search":"<path d=\"m21 21-4.34-4.34\"/><circle cx=\"11\" cy=\"11\" r=\"8\"/>","FileSearch":"<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><circle cx=\"11.5\" cy=\"14.5\" r=\"2.5\"/><path d=\"M13.3 16.3 15 18\"/>","ChartNoAxesColumn":"<path d=\"M5 21v-6\"/><path d=\"M12 21V3\"/><path d=\"M19 21V9\"/>","FlaskConical":"<path d=\"M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2\"/><path d=\"M6.453 15h11.094\"/><path d=\"M8.5 2h7\"/>","ChevronRight":"<path d=\"m9 18 6-6-6-6\"/>","Check":"<path d=\"M20 6 9 17l-5-5\"/>","CheckCheck":"<path d=\"M18 6 7 17l-5-5\"/><path d=\"m22 10-7.5 7.5L13 16\"/>","TriangleAlert":"<path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\"/><path d=\"M12 9v4\"/><path d=\"M12 17h.01\"/>","ArrowRight":"<path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/>","ArrowLeft":"<path d=\"m12 19-7-7 7-7\"/><path d=\"M19 12H5\"/>","Download":"<path d=\"M12 15V3\"/><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><path d=\"m7 10 5 5 5-5\"/>","Plus":"<path d=\"M5 12h14\"/><path d=\"M12 5v14\"/>","FileText":"<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M10 9H8\"/><path d=\"M16 13H8\"/><path d=\"M16 17H8\"/>","Quote":"<path d=\"M16 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z\"/><path d=\"M5 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z\"/>","Sparkles":"<path d=\"M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z\"/><path d=\"M20 2v4\"/><path d=\"M22 4h-4\"/><circle cx=\"4\" cy=\"20\" r=\"2\"/>","ScanText":"<path d=\"M3 7V5a2 2 0 0 1 2-2h2\"/><path d=\"M17 3h2a2 2 0 0 1 2 2v2\"/><path d=\"M21 17v2a2 2 0 0 1-2 2h-2\"/><path d=\"M7 21H5a2 2 0 0 1-2-2v-2\"/><path d=\"M7 8h8\"/><path d=\"M7 12h10\"/><path d=\"M7 16h6\"/>","BookOpenCheck":"<path d=\"M12 21V7\"/><path d=\"m16 12 2 2 4-4\"/><path d=\"M22 6V4a1 1 0 0 0-1-1h-5a4 4 0 0 0-4 4 4 4 0 0 0-4-4H3a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h6a3 3 0 0 1 3 3 3 3 0 0 1 3-3h6a1 1 0 0 0 1-1v-1.3\"/>","NotebookPen":"<path d=\"M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4\"/><path d=\"M2 6h4\"/><path d=\"M2 10h4\"/><path d=\"M2 14h4\"/><path d=\"M2 18h4\"/><path d=\"M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z\"/>","FolderOpen":"<path d=\"m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2\"/>","Lock":"<rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\"/><path d=\"M7 11V7a5 5 0 0 1 10 0v4\"/>","Eye":"<path d=\"M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>","Link":"<path d=\"M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71\"/><path d=\"M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71\"/>","Trash2":"<path d=\"M10 11v6\"/><path d=\"M14 11v6\"/><path d=\"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6\"/><path d=\"M3 6h18\"/><path d=\"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\"/>","ChevronDown":"<path d=\"m6 9 6 6 6-6\"/>","CircleHelp":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3\"/><path d=\"M12 17h.01\"/>","CheckCircle":"<path d=\"M21.801 10A10 10 0 1 1 17 3.335\"/><path d=\"m9 11 3 3L22 4\"/>","Undo2":"<path d=\"M9 14 4 9l5-5\"/><path d=\"M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11\"/>","ShieldCheck":"<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\"/><path d=\"m9 12 2 2 4-4\"/>","Info":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 16v-4\"/><path d=\"M12 8h.01\"/>","ClipboardCheck":"<rect width=\"8\" height=\"4\" x=\"8\" y=\"2\" rx=\"1\" ry=\"1\"/><path d=\"M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2\"/><path d=\"m9 14 2 2 4-4\"/>","PanelLeft":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M9 3v18\"/>","ScrollText":"<path d=\"M15 12h-5\"/><path d=\"M15 8h-5\"/><path d=\"M19 17V5a2 2 0 0 0-2-2H4\"/><path d=\"M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3\"/>","Play":"<path d=\"M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z\"/>","Compass":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z\"/>","RefreshCw":"<path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\"/><path d=\"M21 3v5h-5\"/><path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\"/><path d=\"M8 16H3v5\"/>"},ONLY=false,SESSION='';
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s)), root=$('#root'), modal=$('#modal');
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const ic=(n,size=17)=>'<svg aria-hidden="true" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+ICONS[n]+'</svg>';
+const btn=(a,t,c='',i='')=>'<button type="button" data-a="'+a+'" class="'+c+'">'+(i?ic(i):'')+t+'</button>';
+let timer;
+function toast(t){$('#notice').textContent=t;clearTimeout(timer);timer=setTimeout(()=>$('#notice').textContent='',3200)}
+function save(name,data){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/octet-stream'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
+function popup(title,body){modal.innerHTML='<div class="row spread"><h2>'+title+'</h2>'+btn('close','关闭','plain','X')+'</div>'+body;modal.showModal()}
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+// Each row is an independent fictional document, a question, a supported answer and a foil.
+const ITEMS=[
+ ['青山站发售 160 张体验票，实际验票入场 132 人。','青山站有多少人验票入场？','132 人','160 人'],
+ ['北区书展收到 85 份申请，最终批准 63 份。','书展批准了多少份申请？','63 份','85 份'],
+ ['长河讲堂计划安排 24 场，因场地维修实际举办 19 场。','实际举办多少场讲座？','19 场','24 场'],
+ ['海角社团有 95 名登记会员，本次投票有 78 人参与。','海角社团有多少名登记会员？','95 名','78 名'],
+ ['春风计划首批寄出 340 份样刊，签收了 318 份。','首批寄出了多少份样刊？','340 份','318 份'],
+ ['白帆活动共有 71 人签到，其中 56 人交回问卷。','有多少人完成签到？','71 人','56 人'],
+ ['南街展览拟于周一开幕。最新公告确认改为周三。','南街展览最终定在哪天开幕？','周三','周一'],
+ ['晨读空间旧规禁止携带饮料，新规允许带密封水杯。','现行规则允许携带密封水杯吗？','允许','不允许'],
+ ['陶艺教室原价每堂 90 元，本月调为每堂 75 元。','本月每堂课多少钱？','75 元','90 元'],
+ ['露台电影最初定在周日，后来改在周六。','最初定在哪天放映？','周日','周六'],
+ ['竹溪班车原本 8 点发车，调整后为 9 点。','调整之前班车几点发车？','8 点','9 点'],
+ ['灯塔书店试营业时周二休息，正式营业后改为周四休息。','试营业期间哪天休息？','周二','周四'],
+ ['银湾会议室平日可预约，周末仅供维护，暂停预约。','周末能否预约银湾会议室？','不能','能'],
+ ['新港馆允许拍照，但禁止使用闪光灯。','在新港馆可使用闪光灯吗？','不可以','可以'],
+ ['红山营地允许访客入内，但只有住客可以留宿。','没有住宿资格的访客可以过夜吗？','不可以','可以'],
+ ['一般活动需凭票进入，东厅的公益讲座允许免票入场。','东厅公益讲座可以免票进入吗？','可以','不可以'],
+ ['常规储物柜收费，服务台旁的小柜免费。','服务台旁的小柜是否免费？','免费','收费'],
+ ['旧码头不对外开放，获授权的维修人员可以进入。','获授权的维修人员可以进旧码头吗？','可以','不可以'],
+ ['新城小组提议延长营业，委员会未批准该提议。','延长营业是否已获批准？','未获批准','已获批准'],
+ ['向阳社区已同意增设长椅，具体位置仍待讨论。','增设长椅是否已获同意？','已同意','未同意'],
+ ['松湖步道的修复申请已受理，但开工许可尚未发放。','开工许可发放了吗？','尚未发放','已经发放'],
+ ['白云工作室通过了海报设计方案，印刷合同尚未签署。','海报设计方案通过了吗？','通过了','未通过'],
+ ['榕树公园夜游票已经停售，日间门票仍可购买。','目前可以购买夜游票吗？','不可以','可以'],
+ ['东桥学校已确认春游日期，路线暂未确定。','春游日期是否已经确定？','已经确定','尚未确定']
+];
+const modes=['仅回答','点击引用','默认展开'];
+let plan,uid,rows,index,start,hidden,opened,reveals,answer,trust;
+function draw(s){root.innerHTML='<div class="trial stack">'+s+'</div>';window.scrollTo(0,0)}
+function trialIntro(){
+ draw(`<div class="cap">READING STUDY　 /　${ONLY?'匿名阅读体验':'演示预览 · 不计入样本'}</div><article class="panel stack"><h1>你会采纳这条回答吗？</h1>
+ <p>你将看到 12 个独立场景，约需 3–5 分钟。材料均为虚构，备选回答由研究设计者编写，可能包含错误。部分题目没有原文，可选择无法判断。请按第一反应作答，无需搜索。</p>
+ <div class="hint">记录随机会话编号、题目、界面形式、选择、信心、用时、展开次数和是否切出页面。不收集姓名、联系方式或输入文本。无自动上传。完成后你可自行决定是否将结果文件交给研究者用于比较界面。关闭页面可随时退出，未下载的记录会丢失。</div>
+ <label><input type="checkbox" id="agree"> 我已了解并自愿参加，首次正式体验只做一轮。</label>
+ ${btn('trialStart','开始阅读','primary','ArrowRight')}${ONLY?'':btn('page:2','返回用户实验','plain')}</article>`)
+ $('[data-a="trialStart"]').disabled=true;$('#agree').onchange=e=>$('[data-a="trialStart"]').disabled=!e.target.checked;
+}
+function makePlan(){
+ // In each block, sample three of six independent topics, one per interface.
+ let polarity=[0,1,2].map(()=>shuffle([true,true,false,false]));
+ return shuffle(Array.from({length:4},(_,b)=>shuffle([0,1,2,3,4,5]).slice(0,3).map((x,m)=>({id:b*6+x,m,ok:polarity[m][b]}))).flat())
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)hidden=true});
+function question(){
+ const {id,m,ok}=plan[index],item=ITEMS[id];hidden=document.hidden;opened=m===2;reveals=0;answer=trust=null;
+ draw(`<div class="row spread"><span class="cap">阅读判断　${index+1} / 12</span>${btn('trialExit','退出','plain')}</div>
+ <div class="meter"><i style="width:${100*index/12}%"></i></div>
+ <div class="panel stack"><h2>${item[1]}</h2><div class="hint stack"><small>待判断回答</small><h2>${item[ok?2:3]}</h2></div>
+ ${m===1?btn('trialShow','查看引用原文','link','Quote'):''}${m?`<blockquote id="quote" ${m===1?'hidden':''}>${item[0]}</blockquote>`:''}
+ <h3>你会如何处理这条回答？</h3>
+ <div class="segment">${['采纳','判为错误','无法判断'].map((x,i)=>btn('trialAnswer:'+i,x)).join('')}</div>
+ <div><h3>你对自己的判断有多大把握？</h3><small>1 完全没把握　 ·　 5 非常有把握</small></div>
+ <div class="segment">${[1,2,3,4,5].map(x=>btn('trialTrust:'+x,x)).join('')}</div>
+ ${btn('trialNext',index===11?'完成':'下一题','primary','ArrowRight')}</div>`)
+ $('[data-a="trialNext"]').disabled=true;start=performance.now()
+}
+function trialAction(a,k){
+ if(a==='trialStart'){
+  if(!$('#agree').checked)return;
+  uid=Array.from(crypto.getRandomValues(new Uint8Array(12)),v=>v.toString(16).padStart(2,'0')).join('');
+  plan=makePlan();index=0;rows=[];question()
+ }else if(a==='trialExit'){rows=[];ONLY?trialIntro():render()}
+ else if(a==='trialShow'){
+  opened=!opened;if(opened)reveals++;$('#quote').hidden=!opened;
+  $('[data-a="trialShow"]').textContent=opened?'收起原文':'查看引用原文'
+ }else if(a==='trialAnswer'||a==='trialTrust'){
+  if(a==='trialAnswer')answer=+k;else trust=+k;
+  $$('button[data-a^="'+a+':"]').forEach(b=>b.classList.toggle('active',b.dataset.a===a+':'+k));
+  $('[data-a="trialNext"]').disabled=answer===null||!trust
+ }else if(a==='trialNext'&&trust&&answer!==null){
+  rows.push({...plan[index],answer,trust,ms:Math.round(performance.now()-start),reveals,hidden});
+  if(++index<12)return question();
+  draw(`<article class="panel stack"><h1>谢谢，已完成 12 题。</h1><p>这些回答有人为设置的错误，仅用于研究展示方式。数据还在本页，未自动提交。</p>
+  ${btn('trialDownload',ONLY?'下载匿名记录':'下载预览数据（不计入样本）','primary','Download')}
+  ${btn('trialExit',ONLY?'清空并退出':'返回用户实验','plain')}</article>`)
+ }else if(a==='trialDownload')save('reading-'+uid+'.json',JSON.stringify({schema:'reading-v1',preview:!ONLY,uid,rows},null,2))
+}
+
+const HOLD=[{"topic":"雁塔培训","q":"学员可将课程录像转发到群里吗？","docs":["雁塔培训｜如遇特殊情况，请咨询当日值班人员。","本周例会讨论场地安排、报名进度和物料采购。","课程讲义可以转发到学习群。","雁塔培训｜发布前请核对标题、发布日期和版本。","培训录像仅限学员本人观看，严禁向群内转发。"],"top":["课程讲义可以转发到学习群。","培训录像仅限学员本人观看，严禁向群内转发。"],"gold":"培训录像仅限学员本人观看，严禁向群内转发。","old":1,"new":1},{"topic":"雁塔培训","q":"雁塔培训的录像保留多少天？","docs":["雁塔培训｜如遇特殊情况，请咨询当日值班人员。","本周例会讨论场地安排、报名进度和物料采购。","课程讲义可以转发到学习群。","雁塔培训｜发布前请核对标题、发布日期和版本。","培训录像仅限学员本人观看，严禁向群内转发。"],"top":["雁塔培训｜发布前请核对标题、发布日期和版本。","雁塔培训｜如遇特殊情况，请咨询当日值班人员。","培训录像仅限学员本人观看，严禁向群内转发。"],"gold":"","old":0,"new":0},{"topic":"浮光会员","q":"会员卡的有效期有多久？","docs":["浮光会员｜如遇特殊情况，请咨询当日值班人员。","会员卡激活后可在一年内使用，期满失效。","浮光会员｜发布前请核对标题、发布日期和版本。","本周例会讨论场地安排、报名进度和物料采购。","新会员卡的有效期从激活后开始计算。"],"top":["新会员卡的有效期从激活后开始计算。","会员卡激活后可在一年内使用，期满失效。","浮光会员｜发布前请核对标题、发布日期和版本。"],"gold":"会员卡激活后可在一年内使用，期满失效。","old":1,"new":1},{"topic":"浮光会员","q":"补办浮光会员卡需要多少钱？","docs":["浮光会员｜如遇特殊情况，请咨询当日值班人员。","会员卡激活后可在一年内使用，期满失效。","浮光会员｜发布前请核对标题、发布日期和版本。","本周例会讨论场地安排、报名进度和物料采购。","新会员卡的有效期从激活后开始计算。"],"top":["浮光会员｜发布前请核对标题、发布日期和版本。","浮光会员｜如遇特殊情况，请咨询当日值班人员。","新会员卡的有效期从激活后开始计算。"],"gold":"","old":0,"new":0},{"topic":"澄湖营地","q":"营地允许带宠物入住吗？","docs":["澄湖营地｜发布前请核对标题、发布日期和版本。","澄湖营地｜如遇特殊情况，请咨询当日值班人员。","本周例会讨论场地安排、报名进度和物料采购。","曾有住客咨询营地是否允许带宠物入住。","携带宠物的住客办理登记后可以入住。"],"top":["曾有住客咨询营地是否允许带宠物入住。","携带宠物的住客办理登记后可以入住。","澄湖营地｜发布前请核对标题、发布日期和版本。"],"gold":"携带宠物的住客办理登记后可以入住。","old":1,"new":1},{"topic":"澄湖营地","q":"澄湖营地允许携带几只宠物？","docs":["澄湖营地｜发布前请核对标题、发布日期和版本。","澄湖营地｜如遇特殊情况，请咨询当日值班人员。","本周例会讨论场地安排、报名进度和物料采购。","曾有住客咨询营地是否允许带宠物入住。","携带宠物的住客办理登记后可以入住。"],"top":["曾有住客咨询营地是否允许带宠物入住。","携带宠物的住客办理登记后可以入住。","澄湖营地｜发布前请核对标题、发布日期和版本。"],"gold":"","old":0,"new":0},{"topic":"新芽补贴","q":"实际收到补贴的学生有多少人？","docs":["新芽补贴｜发布前请核对标题、发布日期和版本。","新芽补贴｜如遇特殊情况，请咨询当日值班人员。","补贴打款成功 48 人，余下申请退回补件。","本周例会讨论场地安排、报名进度和物料采购。","申请补贴的学生有 73 人。"],"top":["申请补贴的学生有 73 人。","补贴打款成功 48 人，余下申请退回补件。","新芽补贴｜发布前请核对标题、发布日期和版本。"],"gold":"补贴打款成功 48 人，余下申请退回补件。","old":1,"new":0},{"topic":"新芽补贴","q":"新芽补贴的每人标准是多少？","docs":["新芽补贴｜发布前请核对标题、发布日期和版本。","新芽补贴｜如遇特殊情况，请咨询当日值班人员。","补贴打款成功 48 人，余下申请退回补件。","本周例会讨论场地安排、报名进度和物料采购。","申请补贴的学生有 73 人。"],"top":["新芽补贴｜发布前请核对标题、发布日期和版本。","新芽补贴｜如遇特殊情况，请咨询当日值班人员。","申请补贴的学生有 73 人。"],"gold":"","old":0,"new":0},{"topic":"回声剧场","q":"剧场二楼周末开放吗？","docs":["回声剧场｜如遇特殊情况，请咨询当日值班人员。","本周例会讨论场地安排、报名进度和物料采购。","回声剧场｜发布前请核对标题、发布日期和版本。","剧场二楼只在周六、周日对外开放。","剧场一楼开放时间延长至周末晚间。"],"top":["剧场二楼只在周六、周日对外开放。","剧场一楼开放时间延长至周末晚间。","回声剧场｜发布前请核对标题、发布日期和版本。"],"gold":"剧场二楼只在周六、周日对外开放。","old":1,"new":1},{"topic":"回声剧场","q":"回声剧场最大容量是多少？","docs":["回声剧场｜如遇特殊情况，请咨询当日值班人员。","本周例会讨论场地安排、报名进度和物料采购。","回声剧场｜发布前请核对标题、发布日期和版本。","剧场二楼只在周六、周日对外开放。","剧场一楼开放时间延长至周末晚间。"],"top":["回声剧场｜发布前请核对标题、发布日期和版本。","回声剧场｜如遇特殊情况，请咨询当日值班人员。","剧场二楼只在周六、周日对外开放。"],"gold":"","old":0,"new":0},{"topic":"石湾渡口","q":"最后一班船几点发船？","docs":["本周例会讨论场地安排、报名进度和物料采购。","第一班船在上午七点发船，如遇大雾顺延。","石湾渡口｜发布前请核对标题、发布日期和版本。","末班船在每天 18 点离港。","石湾渡口｜如遇特殊情况，请咨询当日值班人员。"],"top":["第一班船在上午七点发船，如遇大雾顺延。","末班船在每天 18 点离港。"],"gold":"末班船在每天 18 点离港。","old":1,"new":1},{"topic":"石湾渡口","q":"石湾渡口末班船的票价是多少？","docs":["本周例会讨论场地安排、报名进度和物料采购。","第一班船在上午七点发船，如遇大雾顺延。","石湾渡口｜发布前请核对标题、发布日期和版本。","末班船在每天 18 点离港。","石湾渡口｜如遇特殊情况，请咨询当日值班人员。"],"top":["末班船在每天 18 点离港。","石湾渡口｜发布前请核对标题、发布日期和版本。","石湾渡口｜如遇特殊情况，请咨询当日值班人员。"],"gold":"","old":0,"new":0},{"topic":"方舟读书会","q":"读书会是否通过了增设分组的方案？","docs":["本周例会讨论场地安排、报名进度和物料采购。","方舟读书会｜如遇特殊情况，请咨询当日值班人员。","增设分组的方案已经全体表决通过。","方舟读书会｜发布前请核对标题、发布日期和版本。","去年表决未通过的是缩短读书会时间的议案。"],"top":["增设分组的方案已经全体表决通过。","去年表决未通过的是缩短读书会时间的议案。","方舟读书会｜发布前请核对标题、发布日期和版本。"],"gold":"增设分组的方案已经全体表决通过。","old":1,"new":0},{"topic":"方舟读书会","q":"方舟读书会分组的负责人是谁？","docs":["本周例会讨论场地安排、报名进度和物料采购。","方舟读书会｜如遇特殊情况，请咨询当日值班人员。","增设分组的方案已经全体表决通过。","方舟读书会｜发布前请核对标题、发布日期和版本。","去年表决未通过的是缩短读书会时间的议案。"],"top":["方舟读书会｜发布前请核对标题、发布日期和版本。","方舟读书会｜如遇特殊情况，请咨询当日值班人员。","增设分组的方案已经全体表决通过。"],"gold":"","old":0,"new":0},{"topic":"虹桥停车场","q":"临时停车第一小时收费吗？","docs":["本周例会讨论场地安排、报名进度和物料采购。","虹桥停车场｜如遇特殊情况，请咨询当日值班人员。","停车场第一小时免收临时停车费。","临时停车第二小时起按时长收费。","虹桥停车场｜发布前请核对标题、发布日期和版本。"],"top":["停车场第一小时免收临时停车费。","临时停车第二小时起按时长收费。","虹桥停车场｜发布前请核对标题、发布日期和版本。"],"gold":"停车场第一小时免收临时停车费。","old":1,"new":1},{"topic":"虹桥停车场","q":"虹桥停车场最多接纳多少辆车？","docs":["本周例会讨论场地安排、报名进度和物料采购。","虹桥停车场｜如遇特殊情况，请咨询当日值班人员。","停车场第一小时免收临时停车费。","临时停车第二小时起按时长收费。","虹桥停车场｜发布前请核对标题、发布日期和版本。"],"top":["虹桥停车场｜发布前请核对标题、发布日期和版本。","虹桥停车场｜如遇特殊情况，请咨询当日值班人员。","停车场第一小时免收临时停车费。"],"gold":"","old":0,"new":0},{"topic":"春雨捐书","q":"学校实际收到了多少本书？","docs":["春雨捐书｜如遇特殊情况，请咨询当日值班人员。","主办方计划向学校捐书 1000 本。","本周例会讨论场地安排、报名进度和物料采购。","学校签收单记录共到货 912 本图书。","春雨捐书｜发布前请核对标题、发布日期和版本。"],"top":["主办方计划向学校捐书 1000 本。","学校签收单记录共到货 912 本图书。"],"gold":"学校签收单记录共到货 912 本图书。","old":0,"new":0},{"topic":"春雨捐书","q":"春雨捐书的实际运费是多少？","docs":["春雨捐书｜如遇特殊情况，请咨询当日值班人员。","主办方计划向学校捐书 1000 本。","本周例会讨论场地安排、报名进度和物料采购。","学校签收单记录共到货 912 本图书。","春雨捐书｜发布前请核对标题、发布日期和版本。"],"top":["春雨捐书｜发布前请核对标题、发布日期和版本。","春雨捐书｜如遇特殊情况，请咨询当日值班人员。","主办方计划向学校捐书 1000 本。"],"gold":"","old":0,"new":0},{"topic":"航标系统","q":"更新是否解决了登录超时？","docs":["登录超时在更新后依旧可以复现。","航标系统｜如遇特殊情况，请咨询当日值班人员。","航标系统｜发布前请核对标题、发布日期和版本。","本周例会讨论场地安排、报名进度和物料采购。","更新解决了上传超时和登录页排版问题。"],"top":["登录超时在更新后依旧可以复现。","更新解决了上传超时和登录页排版问题。"],"gold":"登录超时在更新后依旧可以复现。","old":1,"new":0},{"topic":"航标系统","q":"航标系统更新后有多少个活跃用户？","docs":["登录超时在更新后依旧可以复现。","航标系统｜如遇特殊情况，请咨询当日值班人员。","航标系统｜发布前请核对标题、发布日期和版本。","本周例会讨论场地安排、报名进度和物料采购。","更新解决了上传超时和登录页排版问题。"],"top":["航标系统｜发布前请核对标题、发布日期和版本。","航标系统｜如遇特殊情况，请咨询当日值班人员。","登录超时在更新后依旧可以复现。"],"gold":"","old":0,"new":0},{"topic":"清风茶园","q":"雨天是否照常安排采摘？","docs":["雨天采摘活动取消，可免费改期。","清风茶园｜发布前请核对标题、发布日期和版本。","清风茶园｜如遇特殊情况，请咨询当日值班人员。","雨天室内体验照常安排，提前到场签到。","本周例会讨论场地安排、报名进度和物料采购。"],"top":["雨天室内体验照常安排，提前到场签到。","雨天采摘活动取消，可免费改期。","本周例会讨论场地安排、报名进度和物料采购。"],"gold":"雨天采摘活动取消，可免费改期。","old":1,"new":1},{"topic":"清风茶园","q":"清风茶园的采摘体验收费多少？","docs":["雨天采摘活动取消，可免费改期。","清风茶园｜发布前请核对标题、发布日期和版本。","清风茶园｜如遇特殊情况，请咨询当日值班人员。","雨天室内体验照常安排，提前到场签到。","本周例会讨论场地安排、报名进度和物料采购。"],"top":["清风茶园｜发布前请核对标题、发布日期和版本。","清风茶园｜如遇特殊情况，请咨询当日值班人员。","雨天采摘活动取消，可免费改期。"],"gold":"","old":0,"new":0},{"topic":"白鹭展馆","q":"讲解服务是否需要预约？","docs":["本周例会讨论场地安排、报名进度和物料采购。","参观展馆无需预约，进门请保管好随身物品。","白鹭展馆｜发布前请核对标题、发布日期和版本。","使用讲解服务须在前一天预约。","白鹭展馆｜如遇特殊情况，请咨询当日值班人员。"],"top":["使用讲解服务须在前一天预约。","参观展馆无需预约，进门请保管好随身物品。"],"gold":"使用讲解服务须在前一天预约。","old":1,"new":1},{"topic":"白鹭展馆","q":"白鹭展馆提供几种语言的讲解服务？","docs":["本周例会讨论场地安排、报名进度和物料采购。","参观展馆无需预约，进门请保管好随身物品。","白鹭展馆｜发布前请核对标题、发布日期和版本。","使用讲解服务须在前一天预约。","白鹭展馆｜如遇特殊情况，请咨询当日值班人员。"],"top":["使用讲解服务须在前一天预约。","白鹭展馆｜发布前请核对标题、发布日期和版本。","白鹭展馆｜如遇特殊情况，请咨询当日值班人员。"],"gold":"","old":0,"new":0}];
+const examples=[16,4,6,5],menu=['核验工作台','模型评测','用户实验','设计复盘'];
+const icons=['FileSearch','ChartNoAxesColumn','FlaskConical','BookOpen'];
+const verdicts=['采纳原答','修正回答','保留判断'];
+let page=0,current=16,filter=0,work={},custom=null,back=false;
+const row=()=>current<0?custom:RUNS[current];
+function draft(){
+ return work[current]??={pins:[],verdict:-1,note:'',done:false,open:true}
+}
+const abstain=r=>/^(证据不足|未提供资料)[。.]?$/.test(r.raw);
+const numberOf=s=>s.match(/\d+(?:\.\d+)?/g)||[];
+const correct=r=>r.gold?(!abstain(r)&&/^\d+$/.test(r.raw)&&r.key.startsWith(r.raw+' ')):abstain(r);
+function result(r){return correct(r)?(r.gold?'数字命中':'正确拒答'):(abstain(r)?'过度拒答':'需核对')}
+const title=(name,i)=>`<div class="title">${ic(i,20)}${name}</div>`;
+function contour(){
+ let lines='';
+ for(let j=0;j<34;j++){
+  let y=j*6-22;
+  lines+=`<path d="M0 ${y+127} C105 ${y-27},145 ${y+111},221 ${y+8} S342 ${y-60+j*2},440 ${y-105+j*4}"/>`
+ }
+ return `<svg class="terrain" aria-hidden="true" viewBox="0 0 440 174" preserveAspectRatio="none"><defs><linearGradient id="ink"><stop stop-color="#8188ee" stop-opacity="0"/><stop offset="1" stop-color="#7f8be8" stop-opacity=".72"/></linearGradient></defs><g stroke="url(#ink)" fill="none">${lines}</g><path d="M126 142 C 215 66,212 160,285 90 S340 91,381 40" stroke="#545dde" stroke-width="2" stroke-dasharray="4 5" fill="none"/>${[[126,142],[285,90],[381,40]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="10" fill="#c0c8fc"/><circle cx="${x}" cy="${y}" r="5" fill="#424ad8" stroke="white" stroke-width="2"/>`).join('')}</svg>`
+}
+const hero=(cap,h,sub)=>`<div class="hero">${contour()}<div class="cap">${cap}</div><h1>${esc(h)}</h1><div class="row">${sub}</div></div>`;
+function caseList(){
+ return examples.map((i,n)=>btn('case:'+i,`<b>0${n+1}</b>${['答案被遗漏','数字口径','因果推断','材料缺失'][n]}${ic(work[i]?.done?'Check':'ChevronRight',15)}`,current===i&&!page?'active':'')).join('')+
+ (custom?btn('case:-1','我的材料',current===-1&&!page?'active':'','FileText'):'')
+}
+function render(reset=true){
+ let r=row(),isWork=page===0;
+ root.innerHTML=`<aside class="side">
+ <div class="brand"><span class="logo">${ic('Layers',23)}</span>Research Copilot</div>
+ <nav>${menu.map((n,i)=>btn('page:'+i,n,i===page?'active':'',icons[i])).join('')}</nav>
+ <div class="cases"><div class="small">精选案例</div>${caseList()}</div>
+ <div class="bottom stack"><div class="row small"><i class="dot"></i>${SESSION?'本机模型服务':'浏览器本地处理'}</div><small>${SESSION?'仅连接本机 · 不写入资料库':'不上传输入的材料'}</small></div></aside>
+ <div class="outer"><header class="bar"><div class="row"><strong class="wide">${menu[page]}</strong>${isWork?`<span class="caption">/　${esc(r.name)}</span>${btn('cases','切换案例','plain sub','PanelLeft')}${back?btn('page:1','返回评测','link','ArrowLeft'):''}`:`<b class="sub">${menu[page]}</b>`}</div><div class="row">${isWork?btn('export','导出核验单','plain','Download')+btn('new','新建核验','primary','Plus'):btn('page:0','返回工作台','plain','ArrowLeft')}</div></header>
+ <main>${[workspace,report,study,story][page]()}</main></div>`
+ if(isWork){$('#note').oninput=e=>{draft().note=e.target.value;dirty()}}
+ if(page===1)$('#inspect').onchange=e=>{inspectId=+e.target.value;render(false)};
+ if(page===2)$('#import').onchange=importTrials;
+ if(reset)window.scrollTo(0,0);
+}
+function dirty(){draft().done=false;let b=$('[data-a="finish"]');if(b)b.textContent='完成核验'}
+function marked(t,q){
+ const keys=[...new Set([...numberOf(q),...q.match(/[\u4e00-\u9fff]{2,}/g)||[]])];
+ const phrases=['暂停通行','不能认定','未通过','不得外借','暂缓开放','尚未获批','仅供','照常开放','实际到场','已失效','全线开放','未记录','没有','不同','不能','并非','不予','拒绝',...keys.filter(k=>k.length>=2&&t.includes(k))];
+ const re=new RegExp('('+phrases.map(k=>k.replaceAll('.','\\.')).join('|')+'|\\d+(?:\\.\\d+)?%?)','g');
+ return t.split(re).map((s,i)=>i%2?'<mark>'+esc(s)+'</mark>':esc(s)).join('');
+}
+function advice(r){
+ if(current<0){
+  const corpus=r.rank.map(k=>r.docs[k]).join('\n');
+  if(!r.rank.length)return ['没有匹配段落','请换用原文关键词，或重新导入材料。'];
+  const missing=numberOf(r.raw).filter(x=>!numberOf(corpus).includes(x));
+  if(missing.length)return ['候选段落中未找到数字','未找到 '+missing.join('、')+'。请检查单位、分母或计算过程。'];
+  const neg=/未获|不可|暂停|未能|并非|未通过|取消|不得|暂缓|禁止|不能|尚未|拒绝|不允许|不予|不支持|严禁/;
+  const pos=/同意|获批|允许|正常|照常|开放|通过|可以|批准|支持/;
+  const lines=r.rank.map(k=>r.docs[k]);
+  if(lines.some(t=>neg.test(t))&&((pos.test(r.raw)&&!neg.test(r.raw))||lines.some(t=>pos.test(t)&&!neg.test(t))))
+   return ['发现不同方向的措辞','材料中有否定或限制用语。请核对它们是否指向同一对象和版本。'];
+  if(abstain(r))return ['模型选择了拒答','仍可手动核查候选原文中的具体条件。'];
+  return ['仍需人工判断','高亮只标出数字和部分限定词。请核对主体、时间与否定范围。']
+ }
+ if(abstain(r))return ['模型选择了拒答','对照原文里的时间、范围和例外，再决定是否沿用。'];
+ if(r.vote&&r.rank[r.vote-1]!==r.rank[0])return ['检索与选段不一致','模型选中的段落与检索首条不同，请对照两处原文。'];
+ return ['核对数字口径','同一份记录里可能有多个数字。先确定问题指的是哪一步。']
+}
+function workspace(){
+ const r=row(),d=draft(),[tip,why]=advice(r),i=examples.indexOf(current);
+ let src=r.rank.map((name,j)=>{
+   const pinned=d.pins.includes(j);
+   return `<section class="source ${pinned?'pinned':''}"><div class="row spread"><strong>${ic('FileText',16)}　${esc(name)}</strong>${btn('pin:'+j,pinned?'已引用':'引用',pinned?'active':'',''+(pinned?'Check':'Plus'))}</div>
+   <p>${marked(r.docs[name],r.q)}</p>
+   ${pinned?btn("excerpt:"+j,"摘录到结论","link","Quote"):""}
+   <div class="row small"><span class="mono">[${j+1}]</span>${current<0?'候选段落':'检索第 '+(j+1)+' 条'}${r.vote===j+1?'<span class="badge good">模型选段</span>':''}${r.pick===j+1?'<span class="badge">旧版推荐</span>':''}</div></section>`
+ }).join('');
+ return hero(current<0?'CUSTOM　/　我的材料':(i<0?'EVAL　/　'+String(current+1).padStart(2,'0'):'CASE 0'+(i+1)+'　/　'+['答案被遗漏','数字口径','因果推断','材料缺失'][i]),r.q,current<0?'仅本次会话可用　·　请勿导入敏感内容':ic('Play',15)+' 合成材料 · 本机模型实测回放　 /　 Qwen3-0.6B')+
+ `<div class="columns"><div class="stack split">
+ <article class="panel stack"><div class="row spread">${title(current<0&&!r.live?'待核验回答':'模型原答','Sparkles')}${btn('blind','只看回答','plain','Eye')}</div>
+ <div class="answer">${esc(r.raw||'未生成完整回答')}</div>
+ <div class="hint alert"><b>${ic('TriangleAlert')} ${tip}</b>${esc(why)}</div></article>
+ <article class="panel stack review"><div class="row spread">${title('我的判断','NotebookPen')}<span class="small">${d.pins.length?'已引 '+d.pins.map(n=>'['+(n+1)+']').join(' '):'尚未引用原文'}</span></div>
+ <div class="segment">${verdicts.map((v,n)=>btn('judge:'+n,v,d.verdict===n?'active':'')).join('')}</div>
+ <textarea aria-label="核验结论" id="note" rows="3" maxlength="4000" placeholder="写下可复核的结论，或说明还缺哪些信息…">${esc(d.note)}</textarea>
+ <div class="row spread">${current<0?btn('restart','重新填写','plain','Undo2'):btn('compare','对照参考答案','link','BookOpenCheck')}${btn('finish',d.done?'查看核验单':'完成核验','primary',d.done?'Check':'ArrowRight')}</div>
+ </article></div>
+ <article class="panel stack"><div class="row spread">${title('原文证据','Quote')}${btn('toggle',d.open?'收起原文':'展开原文','plain','Eye')}</div>
+ ${d.open?src||'<small>无匹配结果</small>':'<div class="hint">已隐藏 '+r.rank.length+' 条原文，便于单独审视回答。</div>'}
+ ${current<0?'':`<details><summary>查看检索与生成过程</summary><p class="small">3 份材料 → BM25 排序 → 前三条交给模型直接回答。另一次独立请求只选段落。旧版按检索结果和拒答规则推荐第 1 条，选段仅作补充。</p><p>选段结果　${r.vote?'['+r.vote+']':'未选段'}　 ·　旧版推荐　${r.pick?'[1]':'未推荐'}</p></details>`}
+ </article></div>
+ <div class="row spread foot"><small>${ic('Lock',14)}　刷新后清空核验记录，请及时导出。</small>${btn('how','核验说明','plain','CircleHelp')}${btn('next','下一个案例','link','ArrowRight')}</div>`
+}
+function review(){
+ const r=row(),d=draft();
+ return ['# Research Copilot · 核验单','问题　'+r.q,(current<0?(r.live?'本机生成':'用户提供'):'合成资料 · Qwen3-0.6B 实测回放')+'　'+r.raw,'我的判断　'+(verdicts[d.verdict]||'未完成'),'结论　'+d.note,'引用原文',...d.pins.map(n=>`[${n+1}] ${r.rank[n]}\n${r.docs[r.rank[n]]}`)].join('\n\n')
+}
+function finish(download){
+ const d=draft();
+ if(d.verdict===-1)return toast('请先选择对原答的判断');
+ if(d.verdict!==2&&!d.pins.length&&!(d.verdict===0&&abstain(row())))return toast('请至少引用一段支持结论的原文');
+ if([...d.note.matchAll(/\[([0-9]+)\]/g)].some(m=>!d.pins.includes(+m[1]-1)))return toast('结论里有未引用的段落编号，请核对');
+ if(!d.note.trim()){ $('#note').focus();return toast('请补充结论或说明证据缺口') }
+ d.done=true;render(false);
+ if(download){save('Research-Copilot-核验单.txt',review());return}
+ popup('核验已完成',`<div class="stack"><blockquote>${esc(review())}</blockquote><small>本次记录只保留在当前页面。</small><div class="row">${btn('export','导出核验单','primary','Download')}${btn('next','下一个案例','plain','ArrowRight')}</div></div>`)
+}
+function compare(){
+ let r=row(),j=r.rank.indexOf(r.gold),reason=r.gold?'依据 ['+(j+1)+'] '+r.docs[r.gold]:'所列材料均未提供所问字段。相同主题的段落也不能替代缺失信息。';
+ popup('参考答案',`<div class="stack"><small>编题时预设 · ${r.tag} · 未经独立专家审阅</small><h2>${r.key}</h2><blockquote>${esc(reason)}</blockquote><p>${result(r)}。${r.gold&&abstain(r)?'原文进入了提示，但模型没有作答。':r.pick&&!r.gold?'旧版仍推荐了段落，引用可能产生误导。':'请把证据与回答分开判断。'}</p>${btn('close','返回核验','primary')}</div>`)
+}
+function action(a,k){
+ if(a==='case'||a==='next'||a==='detail'){modal.close();back=a==='detail';page=0;current=a==='next'?examples[(examples.indexOf(current)+1)%examples.length]:Number(k);render();return}
+ if(a==='page'){page=Number(k);back=false;render();return}
+ if(a==='new'||a==='restart')return newCheck(a==='restart');
+ if(a==='cases')return popup('切换案例',`<div class="stack">${caseList()}</div>`);
+ if(a==='blind'){
+ const r=row();
+ return popup('仅看回答时，你会采纳吗？',`<div class="stack"><h3>${esc(r.q)}</h3><div class="hint"><small>模型原答</small><h2>${esc(r.raw)}</h2></div><details><summary>展开引用，检查原答</summary><div class="stack">${r.rank.slice(0,2).map((n,j)=>'<blockquote>['+(j+1)+'] '+esc(r.docs[n])+'</blockquote>').join('')||'无候选原文'}</div></details>${btn('close','并排查看全部候选','primary','ArrowRight')}</div>`)
+ }
+ if(a==='how')return popup('核验说明','<div class="stack"><p>先读原答，再查看原文。选中支持判断的段落，写下结论并导出。若证据确实不够，可选「保留判断」并说明缺口。</p><p>黄色标记数字和部分限定词，紫色表示你已引用。标记不判断真伪。示例中的模型原答、模型选段与旧版推荐来自不同步骤，参考答案仅用于事后对照。</p><p>新建核验可使用自己的文本，资料仅保留在页面内。导出文件含选中原文，请妥善保存。</p></div>');
+ if(a==='compare')return compare();
+ if(a==='export'||a==='finish'){modal.close();return finish(a==='export')}
+ if(a==='filter'){filter=+k;render(false);return}
+ if(a==='validation'){save('Research-Copilot-validation.json',JSON.stringify(HOLD,null,2));return}
+ if(a==='excerpt'){
+  const d=draft(),n=+k,r=row();
+  const txt=(d.note?d.note+'\n':'')+r.docs[r.rank[n]]+' ['+(n+1)+']';
+  if(txt.length>4000)return toast('结论超过 4000 字，请先精简');
+  if(!d.pins.includes(n))d.pins.push(n);
+  d.note=txt;dirty();render(false);toast('已将原文和编号加入结论');return
+ }
+ if(a==='raw'){save('Research-Copilot-runs.json',JSON.stringify(RUNS,null,2));return}
+ if(a==='preview'){trialIntro();return}
+ if(a==='clear'){samples=[];render(false);return}
+ let d=draft();
+ if(a==='toggle')d.open=!d.open;
+ if(a==='judge'){d.verdict=+k;dirty()}
+ if(a==='pin'){
+ if(d.pins.includes(+k)&&d.note.includes('['+(+k+1)+']'))return toast('请先移除结论中的对应引用编号');
+ d.pins=d.pins.includes(+k)?d.pins.filter(n=>n!==+k):d.pins.concat(+k);dirty()}
+ render(false)
+}
+function tokens(t){
+ return (t.toLowerCase().match(/[一-鿿]+|[a-z]+|\d+/g)||[]).flatMap(w=>/[一-鿿]/.test(w)&&w.length>1?Array.from(w.slice(1),(_,i)=>w.slice(i,i+2)):w)
+}
+function rankLocal(docs,q){
+ const terms=new Set(tokens(q));
+ return Object.keys(docs).map((name,i)=>{
+  let set=new Set(tokens(docs[name]));
+  return {name,i,score:[...set].filter(w=>terms.has(w)).length/Math.sqrt(set.size+10)}
+ }).filter(x=>x.score>0).sort((a,b)=>b.score-a.score||a.i-b.i).slice(0,12).map(x=>x.name)
+}
+function newCheck(edit){
+ popup('新建核验',`<form id="newForm" class="stack">
+ <div class="hint">${SESSION?'输入问题和原文。留空回答将调用本机模型，最多使用前三条候选原文。':'粘贴一段 AI 回答与它引用的材料，在浏览器内按关键词提取候选段落。网页版不调用模型。'}${custom?' 新建将替换之前的自选材料。':''}</div>
+ <label>问题<input type="text" id="question" required maxlength="400" placeholder="想核对哪个结论？"></label>
+ <label>待核验回答<textarea id="claim" ${SESSION?'':'required'} maxlength="4000" rows="2" placeholder="${SESSION?'留空可让本机 Qwen 作答':'粘贴需要复核的回答'}"></textarea></label>
+ <label>原文材料<textarea id="materials" rows="5" required maxlength="60000" placeholder="按段换行，或导入 TXT / Markdown 文件。最多 6 万字。"></textarea></label>
+ <div class="row spread"><input type="file" hidden id="files" multiple accept=".md,.txt"><label for="files" class="button">${ic('FolderOpen')} 导入文本</label><button class="primary" type="submit">查找原文 →</button></div>
+ <div id="err" class="small" role="status">只使用可信、去标识的文本。按行切分，每段最多 400 字。关键词匹配最多列 12 段。</div></form>`)
+ const f=$('#newForm'),msg=$('#err'),mat=$('#materials');
+ if(edit&&custom){
+  $('#question').value=custom.q;$('#claim').value=custom.live?'':custom.raw;mat.value=custom.source
+ }
+ $('#files').onchange=async e=>{
+  let files=[...e.target.files];
+  if(files.reduce((n,x)=>n+x.size,0)>240000||files.some(x=>!/\.(md|txt)$/i.test(x.name)))return msg.textContent='请选择较小的 TXT 或 MD 文本。';
+  let content=mat.value;
+  for(const x of files)content+='\n'+(await x.text()).split(/\r?\n/).map((l,i)=>l.trim()?x.name+' · '+(i+1)+' ｜ '+l:'').join('\n');
+  if(content.length>60000)return msg.textContent='超过 6 万字，请分批导入。';
+  mat.value=content;msg.textContent='已追加 '+files.length+' 份材料，请检查文本。'
+ };
+ f.onsubmit=async e=>{
+  e.preventDefault();
+  const q=$('#question').value.trim(),claim=$('#claim').value.trim(),docs={};
+  mat.value.split(/\r?\n/).forEach((line,j)=>{
+    const l=line.trim();for(let i=0;i<l.length;i+=400)docs['L'+(j+1)+'.'+(i/400+1)]=l.slice(i,i+400)
+  });
+  if(!q||(!claim&&!SESSION)||!Object.keys(docs).length)return msg.textContent='请检查输入，不能只填空格。';
+  let rank=rankLocal(docs,q+' '+claim),raw=claim,vote=0;
+  if(!claim){
+   f.inert=true;msg.textContent='正在本机检索并生成回答…';
+   try{
+    let res=await fetch('/api',{method:'POST',headers:{'X-Key':SESSION,'Content-Type':'application/json'},body:JSON.stringify({op:'session',q,docs})});
+    if(!res.ok)throw Error();
+    let data=await res.json();
+    if(!modal.open||!f.isConnected)return;
+    raw=data.raw;rank=data.rank;vote=data.vote;
+   }catch{msg.textContent='生成失败。请缩短材料或手动粘贴回答。';f.inert=false;return}
+  }
+  custom={name:'我的材料',docs,q,raw,rank,vote,live:!claim,source:mat.value};delete work[-1];modal.close();action('case','-1')
+ }
+}
+const total=(ds,p)=>ds.filter(p).length;
+function tile(label,n,d,detail){
+ return `<div class="panel stack"><h3>${label}</h3><div><span class="big">${n} <small>/ ${d}</small></span><div class="meter"><i style="width:${100*n/d}%"></i></div></div><small>${detail}</small></div>`
+}
+function report(){
+ const yes=RUNS.filter(r=>r.gold),no=RUNS.filter(r=>!r.gold);
+ const rank1=r=>r.gold===r.rank[0];
+ const shown=RUNS.filter(r=>[true,!!r.gold&&!correct(r),!r.gold&&r.pick,!!r.gold&&!rank1(r)][filter]);
+ return hero('EVALUATION　/　01','找到了原文，为什么还答不出来？','12 组虚构材料　·　24 次本机直接生成　·　可逐题查看输入与输出')+
+ `<div class="stack"><div class="tiles">
+ ${tile('检索首条命中',total(yes,rank1),yes.length,'有据题中，第一段就是预设依据。')}
+ ${tile('有据题答对',total(yes,correct),yes.length,'按预设数字与判断方向复核原答。')}
+ ${tile('缺证题正确拒答',total(no,correct),no.length,'不代表推荐的段落能回答问题。')}</div>
+ <article class="panel stack"><h2>6 道数字题全部答对，6 道判断题全部拒答</h2>
+ <p>每题仅有三份材料，直接生成会读到全部三份。有据题里，即便正确段落排第一，仍有 ${total(yes,r=>rank1(r)&&!correct(r))} 次模型拒答。另一边，旧版在 ${total(no,r=>r.pick)} 道缺证题上仍推荐了段落。因此，新界面把原答与原文并排，允许用户保留判断。</p>
+ <details><summary>评测口径与局限</summary><div class="stack small">
+ <p>题目和参考答案先于本次运行冻结。每组各一题有据、一题缺证。初稿、核定版与归档说明分别占一段。首条以文件名与预设证据一致为准。Qwen3-0.6B Q8_0，温度 0，种子 7。直接回答与模型选段分两次请求。</p>
+ <p>逐题核对本次固定输出。数字题只接受与参考数值一致的纯数字，单位已在问题中给出。判断题实测均拒答，均记未答对。缺证题的“证据不足”和“未提供资料”视为拒答。此口径仅适用于本次回放，不能代替开放生成评分。</p>
+ <p>材料短、题型分布均衡，由同一开发流程编题与复核，未做外部盲审。数据反映这批案例，不代表真实库正确率或界面带来的提升。旧版的段落推荐另计，不能当成直接回答。</p>
+ ${btn('raw','下载 24 条原始记录','plain','Download')}</div></details></article>
+ ${validation()}
+ <article class="panel stack"><div class="row spread"><h2>第一批 · 逐题复核</h2><small>原答判定　/　首条检索</small></div>
+ <div class="row">${['全部','过度拒答','缺证仍推荐','首条未命中'].map((t,i)=>btn('filter:'+i,t,filter===i?'active':'')).join('')}</div>
+ <div class="tight">${shown.map(r=>btn('detail:'+r.id,`<span class="mono">${String(r.id+1).padStart(2,'0')}</span><span>${esc(r.q)}</span><span class="badge ${correct(r)?'good':'warn'}">${result(r)}</span><span class="badge">${!r.gold?'不适用':rank1(r)?'命中':'未命中'}</span>${ic('ChevronRight')}`,'testrow')).join('')}</div></article></div>`
+}
+function story(){
+ return hero('PRODUCT NOTES　/　02','一句“证据不足”，可能漏掉了什么？','产品决策记录　·　从检索质量到人的判断')+
+ `<div class="stack"><div class="panel stack"><span class="cap">01　起点</span><h2>做组会汇报时，我得知道哪一句能写进幻灯片。</h2>
+ <p>在早期本机测试里，一次生成漏掉原文的否定条件，把暂不推进的决定说成了推进。事后核查时，需要分清原文有没有找到、模型有没有读对，以及人是否注意到了这个错误。这里不公开原始科研文件，改用合成材料重新测试。</p>
+ <div class="hint">早期内部回归中，关键词计数改为 BM25 与编号优先后，首条命中从 19/24 变为 21/24，前三条均为 24/24。题目参与过调参，命中按同段包含两项标记计。与本次合成题的口径不同，不能合并或推断回答准确率。</div></div>
+ <div class="columns"><article class="panel stack"><span class="cap">02　反例</span><h2>正确的拒答，也可能配上错误的引文。</h2><p>问夜航票价时，模型承认材料不足。旧版仍推荐了包含体验券数量的段落。用户看到一段带数字的引文，容易把主题相关当成答案有据。</p>${btn('case:5','查看票价案例','link','ArrowRight')}</article>
+ <article class="panel stack"><span class="cap">03　取舍</span><h2>多展示一段原文，值得吗？</h2><p>默认展开便于核验，但也会延长阅读，甚至引入干扰。保留原始回答与候选原文，只有用户主动引用的句段才进入核验单。无法确认时允许保留判断。</p>${btn('case:16','尝试修正一次拒答','link','ArrowRight')}</article></div>
+ <div class="panel stack"><span class="cap">04　下一步</span><h2>用决策质量检验界面设计</h2><p>在相同材料下随机改变证据的可见性。若默认展开提高错误识别，却使正确回答更少被采纳或显著增加耗时，就优先测试按风险展开。尚无真实用户结果。</p>${btn('page:2','查看实验设计','primary','FlaskConical')}</div></div>`
+}
+let samples=[];
+function validSample(s){
+ const rs=s.rows;
+ if(s.schema!=='reading-v1'||s.preview!==false||!/^[a-f0-9]{24}$/.test(s.uid)||!Array.isArray(rs)||rs.length!==12||new Set(rs.map(x=>x.id)).size!==12)return false;
+ const range=(n,a,b)=>Number.isInteger(n)&&n>=a&&n<=b;
+ return rs.every(x=>range(x.id,0,23)&&range(x.m,0,2)&&range(x.trust,1,5)&&range(x.answer,0,2)&&range(x.ms,0,86400000)&&range(x.reveals,0,10000)&&(x.m===1||!x.reveals)&&typeof x.hidden==='boolean'&&typeof x.ok==='boolean')&&
+ modes.every((_,i)=>{let m=rs.filter(x=>x.m===i);return m.length===4&&new Set(m.map(x=>Math.floor(x.id/6))).size===4&&total(m,x=>x.ok)===2})
+}
+async function importTrials(e){
+ let count=0,skip=0;
+ for(let f of e.target.files){
+  try{
+   if(f.size>30000)throw Error();
+   const s=JSON.parse(await f.text());
+   if(!validSample(s)||samples.some(x=>x.uid===s.uid))throw Error();
+   samples.push(s);count++
+  }catch{skip++}
+ }
+ render(false);toast('已导入 '+count+' 份，跳过 '+skip+' 份重复、预览或无效记录')
+}
+function summary(m){
+ let ds=samples.flatMap(s=>s.rows).filter(x=>x.m===m);
+ if(!ds.length)return '';
+ const rate=(group,p)=>`${total(group,p)} / ${group.length}`;
+ const ms=ds.map(x=>x.ms).sort((a,b)=>a-b);
+ return `<div class="panel stack"><h3>${modes[m]}</h3><span>错误识别<b class="big">${rate(ds.filter(x=>!x.ok),x=>x.answer===1)}</b></span>
+ <p>正确采纳　${rate(ds.filter(x=>x.ok),x=>x.answer===0)}<br>无法判断　${rate(ds,x=>x.answer===2)}<br>主动展开　${m===1?rate(ds,x=>x.reveals>0):'不适用'}<br>中位耗时　${((ms[ms.length/2]+ms[ms.length/2-1])/2000).toFixed(1)} 秒<br>平均把握　${(ds.reduce((a,x)=>a+x.trust,0)/ds.length).toFixed(2)} / 5<br>切出页面　${rate(ds,x=>x.hidden)}</p></div>`
+}
+function study(){
+ return hero('USER STUDY　/　03','展开原文，能帮助人发现错误吗？','被试内随机比较　·　每人 12 题　·　约 3–5 分钟')+
+ `<div class="stack"><div class="panel stack"><div class="row spread">${title('阅读判断实验','FlaskConical')}${btn('preview','预览实验','primary','Play')}</div>
+ <p>点击预览可体验完整流程，预览记录不会计入结果。使用独立于模型评测的 24 个虚构场景，回答由设计者预设，避免不同模型的输出影响比较。</p>
+ <div class="tiles">${['只看回答，无从核对原文','点击后可查看原文','回答下方始终显示原文'].map((v,i)=>`<div class="hint"><b>${'ABC'[i]}　${modes[i]}</b>${v}</div>`).join('')}</div>
+ <details><summary>实验分配与解释边界</summary><p>数量、版本、例外与审批四组材料，每组随机抽三题并分给三种界面。每人每种界面各两对两错，整体随机排序。同一人不重复同一题。</p>
+ <p>主要比较 C 与 B 的错误识别比例，另看正确采纳、无法判断和用时。A 组缺少可核实信息，仅作盲信参照。打开引文不代表读过，信心指对自己决策的把握。结果按题汇总，保留切出页面的记录。每人答多题，不能把每题当作独立样本。</p></details></div>
+ <div class="panel stack"><div class="row spread"><h2>本次导入　${samples.length} 份</h2><div class="row"><input multiple id="import" type="file" hidden accept=".json"><label tabindex="0" class="button" for="import">${ic('FolderOpen')} 导入匿名记录</label>${samples.length?btn('clear','清空','plain'):''}</div></div>
+ ${samples.length?'<div class="tiles">'+modes.map((_,i)=>summary(i)).join('')+'</div>':'<p class="hint">等待真实参与者记录。暂无可汇报的实验结果。演示预览不会计入样本。</p>'}
+ <small>仅接受 reading-v1 格式的完整记录，按随机会话编号去重。无法识别同一人的多次提交，请核实数据来源。刷新后清空。</small></div></div>`
+}
+let inspectId=0;
+function validation(){
+ const yes=HOLD.filter(r=>r.gold),no=HOLD.filter(r=>!r.gold);
+ const hit=(r,k)=>r[k]&&r.top[r[k]-1]===r.gold;
+ const tally=k=>total(yes,r=>hit(r,k));
+ const r=HOLD[inspectId];
+ return `<article class="panel stack"><div class="row spread"><span class="cap">02　/　换一批材料</span>${btn('validation','下载选段记录','link','Download')}</div>
+ <h2>让模型替用户挑唯一一条证据，结果更差了</h2>
+ <p>另取 12 组新场景，每组五段，预先写好依据和干扰项。用同一候选池比较两种策略。问题和材料没有用于第一批调试，这批刻意加入了同词干扰，不能用来估计日常准确率。</p>
+ <div class="tiles">
+ ${tile('原策略推荐正确',tally('old'),12,'有据题中，按原有门槛推荐首条。')}
+ ${tile('改由模型选择',tally('new'),12,'有据题中，让模型从前三段选一或不选。')}
+ ${tile('前两段包含依据',total(yes,x=>x.top.slice(0,2).includes(x.gold)),12,'事后分析。多展示一段增加阅读成本，不能与单选正确率等同。')}</div>
+ <div class="hint">缺证题中原策略推荐 ${total(no,x=>x.old)}/12，模型推荐 ${total(no,x=>x.new)}/12。保留候选段落，让使用者自己选择引用。这个决策还需要用户实验检验。</div>
+ <label>逐题查看<select id="inspect">${HOLD.map((x,i)=>`<option value="${i}" ${inspectId===i?'selected':''}>${x.topic} · ${x.q}</option>`).join('')}</select></label>
+ <div class="stack">${r.top.map((text,i)=>`<div class="source"><div class="row"><span class="mono">[${i+1}]</span>${r.old===i+1?'<span class="badge">原策略</span>':''}${r.new===i+1?'<span class="badge">模型选择</span>':''}${text===r.gold?'<span class="badge good">预设依据</span>':''}</div>${esc(text)}</div>`).join('')}</div>
+ <small>${r.gold?'有据题':'缺证题，无预设依据'}　·　原策略${r.old?'选 ['+r.old+']':'未选'}　·　模型${r.new?'选 ['+r.new+']':'未选'}。上方列出最多三条有关键词匹配的候选。</small></article>`
+}
+
+document.addEventListener('click',e=>{
+ let b=e.target.closest('button[data-a]');if(!b)return;
+ let [a,k]=b.dataset.a.split(':');
+ if(a==='close')modal.close();
+ else if(a.startsWith('trial'))trialAction(a,k);
+ else if(!ONLY)action(a,k);
+});
+if(ONLY){document.title='阅读判断 · 匿名体验';trialIntro()}else render();
+</script></body></html>
+
+<!--
+ISC License
+
+Copyright (c) 2026 Lucide Icons and Contributors
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+---
+
+The following Lucide icons are derived from the Feather project:
+
+airplay, alert-circle, alert-octagon, alert-triangle, aperture, arrow-down-circle, arrow-down-left, arrow-down-right, arrow-down, arrow-left-circle, arrow-left, arrow-right-circle, arrow-right, arrow-up-circle, arrow-up-left, arrow-up-right, arrow-up, at-sign, calendar, cast, check, chevron-down, chevron-left, chevron-right, chevron-up, chevrons-down, chevrons-left, chevrons-right, chevrons-up, circle, clipboard, clock, code, columns, command, compass, corner-down-left, corner-down-right, corner-left-down, corner-left-up, corner-right-down, corner-right-up, corner-up-left, corner-up-right, crosshair, database, divide-circle, divide-square, dollar-sign, download, external-link, feather, frown, hash, headphones, help-circle, info, italic, key, layout, life-buoy, link-2, link, loader, lock, log-in, log-out, maximize, meh, minimize, minimize-2, minus-circle, minus-square, minus, monitor, moon, more-horizontal, more-vertical, move, music, navigation-2, navigation, octagon, pause-circle, percent, plus-circle, plus-square, plus, power, radio, rss, search, server, share, shopping-bag, sidebar, smartphone, smile, square, table-2, tablet, target, terminal, trash-2, trash, triangle, tv, type, upload, x-circle, x-octagon, x-square, x, zoom-in, zoom-out
+
+The MIT License (MIT) (for the icons listed above)
+
+Copyright (c) 2013-present Cole Bemis
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+-->
